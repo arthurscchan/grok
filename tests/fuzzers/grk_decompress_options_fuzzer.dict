@@ -1,0 +1,23 @@
+# grk_decompress_options_fuzzer dictionary: JPEG 2000 container and
+# codestream constants (grok's MemStream.cpp detectFormat and marker codes).
+# All tokens are multi-byte and traceable to source constructs.
+#
+sig_box="\x00\x00\x00\x0cjP  \x0d\x0a\x87\x0a"
+ftyp="\x66\x74\x79\x70"
+jp2_brand="\x6a\x70\x32\x20"
+mjp2_brand="\x6d\x6a\x70\x32"
+j2k_brand="\x6a\x32\x6b\x20"
+jp2c="\x6a\x70\x32\x63"
+jp2h="\x6a\x70\x32\x68"
+ihdr="\x69\x68\x64\x72"
+colr="\x63\x6f\x6c\x72"
+pclr="\x70\x63\x6c\x72"
+cdef="\x63\x64\x65\x66"
+mdat="\x6d\x64\x61\x74"
+moov="\x6d\x6f\x6f\x76"
+soc_siz="\xff\x4f\xff\x51"
+sot="\xff\x90"
+sod="\xff\x93"
+efoc="\xff\xd9"
+qcd="\xff\x5c"
+cod="\xff\x52"
