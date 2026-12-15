@@ -94,6 +94,8 @@ int LLVMFuzzerTestOneInput(const uint8_t* buf, size_t len)
   uint8_t quality_mode_byte = fs.u8();
   uint8_t tile_parts_byte = fs.u8();
   uint8_t ht_byte = fs.u8();
+  uint8_t profile_byte = fs.u8();
+  uint8_t level_byte = fs.u8();
 
   /* Check we still have some bytes left for pixel data */
   size_t pixels_needed = (size_t)width * height * numcomps * sizeof(int32_t);
@@ -169,6 +171,35 @@ int LLVMFuzzerTestOneInput(const uint8_t* buf, size_t len)
 
     /* Output format: J2K or JP2 */
     parameters.cod_format = (codec_fmt_byte & 1) ? GRK_FMT_JP2 : GRK_FMT_J2K;
+
+    /* Profile (rsiz) selection: drives Profile.cpp compliance and parameter
+     * setup (Cinema, Broadcast, IMF), which no other fuzzer input reaches.
+     * Cinema profiles 0x0003-0x0007, Broadcast 0x0100-0x0300,
+     * IMF 0x0400-0x0900, optionally OR'd with main level (0-11) and,
+     * for IMF, a sub-level in bits 7-4. */
+    static const uint16_t profiles[] = {GRK_PROFILE_CINEMA_2K,   GRK_PROFILE_CINEMA_4K,
+                                        GRK_PROFILE_CINEMA_S2K,  GRK_PROFILE_CINEMA_S4K,
+                                        GRK_PROFILE_CINEMA_LTS,  GRK_PROFILE_BC_SINGLE,
+                                        GRK_PROFILE_BC_MULTI,    GRK_PROFILE_BC_MULTI_R,
+                                        GRK_PROFILE_IMF_2K,      GRK_PROFILE_IMF_4K,
+                                        GRK_PROFILE_IMF_8K,      GRK_PROFILE_IMF_2K_R,
+                                        GRK_PROFILE_IMF_4K_R,    GRK_PROFILE_IMF_8K_R};
+    uint16_t profile = profiles[profile_byte % 14];
+    uint32_t main_level = level_byte & 0x0F;
+    if(GRK_IS_IMF(profile))
+    {
+      uint32_t sub_level = (level_byte >> 4) & 0x09;
+      parameters.rsiz = (uint16_t)(profile | (sub_level << 4) | main_level);
+    }
+    else if(GRK_IS_BROADCAST(profile))
+    {
+      parameters.rsiz = (uint16_t)(profile | main_level);
+    }
+    else
+    {
+      parameters.rsiz = profile;
+    }
+
 
     /* Progression order */
     const GRK_PROG_ORDER prog_orders[] = {GRK_LRCP, GRK_RLCP, GRK_RPCL, GRK_PCRL, GRK_CPRL};
